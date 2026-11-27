@@ -17,9 +17,10 @@
       <div class="card">
         <h1 id="game-title">Code Rooms</h1>
         <p>Each door is locked. Read the code on the console, work out what it prints, and type that as the password.</p>
-        <label class="field">Your name (optional)
-          <input id="name" maxlength="24" autocomplete="off" />
+        <label class="field">Your name
+          <input id="name" maxlength="24" autocomplete="off" required aria-describedby="name-error" />
         </label>
+        <div id="name-error" class="error hidden" role="alert">Please type your name to start.</div>
         <div class="field">Choose your student</div>
         <div class="choice">
           <button class="gender selected" data-look="female">Female</button>

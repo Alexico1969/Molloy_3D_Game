@@ -2,9 +2,12 @@ import * as THREE from 'three';
 
 // Placeholder student built from simple shapes. To swap in a rigged .glb model later,
 // keep the same public API: root, state ('idle' | 'walk' | 'read' | 'type' | 'cheer'), setLook(), update(dt).
+// School uniform: navy V-neck sweater with crest, pale-blue shirt (collar and cuffs), dark trousers, black shoes.
+// `tie` is optional (null = no tie).
+const UNIFORM = { sweater: 0x0e2a63, shirt: 0xc9dcf2, crest: 0xdbe7f4, pants: 0x1f2a3d, shoes: 0x141414 };
 const LOOKS = {
-  female: { skin: 0xf1c27d, hair: 0x5a3520, shirt: 0x8e5cc9, pants: 0x2f3e5c, shoes: 0x1f1f1f, longHair: true },
-  male: { skin: 0xd9a066, hair: 0x2b1b10, shirt: 0x2e86de, pants: 0x3b4a5a, shoes: 0x1f1f1f, longHair: false },
+  female: { ...UNIFORM, skin: 0xf1c27d, hair: 0x5a3520, tie: null, longHair: true },
+  male: { ...UNIFORM, skin: 0xd9a066, hair: 0x2b1b10, tie: 0x2e5fa8, longHair: false },
 };
 
 const POSE_KEYS = ['legL', 'legR', 'armL', 'armR', 'armLz', 'armRz', 'head', 'bob', 'lean'];
@@ -27,7 +30,8 @@ export class Student {
     this.look = look;
     const L = LOOKS[look] || LOOKS.female;
     const mat = (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.75 });
-    const skin = mat(L.skin), hair = mat(L.hair), shirt = mat(L.shirt), pants = mat(L.pants), shoes = mat(L.shoes);
+    const skin = mat(L.skin), hair = mat(L.hair), pants = mat(L.pants), shoes = mat(L.shoes);
+    const sweater = mat(L.sweater), shirt = mat(L.shirt), crest = mat(L.crest);
 
     const body = new THREE.Group();
     this.body = body;
@@ -58,10 +62,27 @@ export class Student {
     // upper body
     const upper = pivot(body, 0, 0.92);
     this.upper = upper;
-    add(new THREE.BoxGeometry(0.46, 0.58, 0.27), shirt, upper, 0, 0.36);
+    add(new THREE.BoxGeometry(0.46, 0.58, 0.27), sweater, upper, 0, 0.36);
+    const front = 0.137; // just in front of the sweater
+    // V-neck showing the shirt, with collar points
+    const vee = add(new THREE.BoxGeometry(0.15, 0.15, 0.01), shirt, upper, 0, 0.62, front);
+    vee.rotation.z = Math.PI / 4;
+    for (const side of [1, -1]) {
+      const collar = add(new THREE.BoxGeometry(0.1, 0.05, 0.02), shirt, upper, 0.06 * side, 0.64, front + 0.005);
+      collar.rotation.z = -0.5 * side;
+    }
+    if (L.tie != null) {
+      const tie = mat(L.tie);
+      add(new THREE.BoxGeometry(0.045, 0.04, 0.02), tie, upper, 0, 0.62, front + 0.012); // knot
+      add(new THREE.BoxGeometry(0.05, 0.12, 0.012), tie, upper, 0, 0.54, front + 0.008);
+    }
+    // crest on the left chest
+    const badge = add(new THREE.CircleGeometry(0.045, 16), crest, upper, 0.11, 0.46, front);
+    badge.castShadow = false;
     for (const side of [1, -1]) {
       const arm = pivot(upper, 0.3 * side, 0.6);
-      add(new THREE.CapsuleGeometry(0.075, 0.42, 4, 10), shirt, arm, 0, -0.28);
+      add(new THREE.CapsuleGeometry(0.075, 0.42, 4, 10), sweater, arm, 0, -0.28);
+      add(new THREE.CylinderGeometry(0.068, 0.068, 0.05, 12), shirt, arm, 0, -0.52); // shirt cuff
       add(new THREE.SphereGeometry(0.075, 12, 10), skin, arm, 0, -0.6);
       if (side === 1) this.armL = arm; else this.armR = arm;
     }

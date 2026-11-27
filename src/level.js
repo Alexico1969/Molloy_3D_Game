@@ -5,7 +5,8 @@ import {
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const SIDES = ['north', 'south', 'east', 'west'];
-const WALL_COLORS = [0xe8d9c4, 0xcfe3d4, 0xd4dcec, 0xecd4d4, 0xe6e1c8, 0xd9d0ec];
+// School palette: tan brick, pale uniform blue, navy, sky blue, gold accents.
+const WALL_COLORS = [0xcbbd9f, 0xdbe7f4, 0xbfae8e, 0xc9dcf2];
 
 export function dirVec(name) {
   const d = DIRS[name];
@@ -112,9 +113,9 @@ function textPlane(w, h, draw, pxPerUnit = 256) {
   return { mesh, redraw };
 }
 
-function drawSign(g, w, h, text, bg = '#1d2b44', fg = '#ffffff') {
+function drawSign(g, w, h, text, bg = '#0a2a6b', fg = '#ffffff') {
   g.fillStyle = bg; g.fillRect(0, 0, w, h);
-  g.strokeStyle = '#f2b134'; g.lineWidth = h * 0.08; g.strokeRect(0, 0, w, h);
+  g.strokeStyle = '#3fa9e0'; g.lineWidth = h * 0.08; g.strokeRect(0, 0, w, h);
   g.fillStyle = fg;
   g.textAlign = 'center'; g.textBaseline = 'middle';
   let size = h * 0.5;
@@ -131,10 +132,10 @@ const SCREEN_STATES = {
 
 function drawScreen(g, w, h, title, state) {
   const s = SCREEN_STATES[state];
-  g.fillStyle = '#061320'; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#03163f'; g.fillRect(0, 0, w, h);
   g.strokeStyle = s.color; g.lineWidth = 8; g.strokeRect(6, 6, w - 12, h - 12);
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = '#9ec7ff'; g.font = `bold ${h * 0.11}px monospace`;
+  g.fillStyle = '#9fd3f5'; g.font = `bold ${h * 0.11}px monospace`;
   g.fillText(title.toUpperCase(), w / 2, h * 0.2, w * 0.9);
   g.fillStyle = s.color; g.font = `bold ${h * 0.17}px monospace`;
   g.fillText(s.label, w / 2, h * 0.5, w * 0.9);
@@ -143,19 +144,19 @@ function drawScreen(g, w, h, title, state) {
 }
 
 function makeMaterials() {
-  const floorTex = tileTexture('#c9c3b8', '#b7b0a4');
+  const floorTex = tileTexture('#d3dbe6', '#bccada');
   floorTex.repeat.set(ROOM_SIZE / 2, ROOM_SIZE / 2);
-  const hallTex = tileTexture('#9aa7b8', '#8a97a8');
+  const hallTex = tileTexture('#3a5a9a', '#2c4a88');
   hallTex.repeat.set(1, 2);
   return {
     floor: new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.85 }),
     hall: new THREE.MeshStandardMaterial({ map: hallTex, roughness: 0.85 }),
-    base: new THREE.MeshStandardMaterial({ color: 0x5b6475, roughness: 1 }),
-    trim: new THREE.MeshStandardMaterial({ color: 0x34495e, roughness: 0.6 }),
-    door: new THREE.MeshStandardMaterial({ color: 0x7f8c9d, metalness: 0.6, roughness: 0.35 }),
-    stairs: new THREE.MeshStandardMaterial({ color: 0xa58a6c, roughness: 0.8 }),
-    rail: new THREE.MeshStandardMaterial({ color: 0x2c3e50, metalness: 0.4, roughness: 0.5 }),
-    console: new THREE.MeshStandardMaterial({ color: 0x2f3b4c, metalness: 0.3, roughness: 0.5 }),
+    base: new THREE.MeshStandardMaterial({ color: 0xa8977a, roughness: 1 }),
+    trim: new THREE.MeshStandardMaterial({ color: 0x0a2a6b, roughness: 0.6 }),
+    door: new THREE.MeshStandardMaterial({ color: 0x1f4a99, metalness: 0.5, roughness: 0.4 }),
+    stairs: new THREE.MeshStandardMaterial({ color: 0xbfae8e, roughness: 0.8 }),
+    rail: new THREE.MeshStandardMaterial({ color: 0xc9a24a, metalness: 0.7, roughness: 0.35 }),
+    console: new THREE.MeshStandardMaterial({ color: 0x0b2559, metalness: 0.3, roughness: 0.5 }),
     keys: new THREE.MeshStandardMaterial({ color: 0x1a1f27, roughness: 0.6 }),
   };
 }
@@ -199,6 +200,7 @@ function buildRoom(parent, room, mats) {
     [mats.base, mats.base, mats.floor, mats.base, mats.base, mats.base];
 
   let exitWall = null;
+  const solidWalls = []; // walls without a doorway: where pictures go
   for (const side of SIDES) {
     const opening = side === room.exit || side === room.entrySide;
     const w = buildWall(opening, wallMat, mats);
@@ -207,6 +209,7 @@ function buildRoom(parent, room, mats) {
     w.rotation.y = yawOf(d);
     g.add(w);
     if (side === room.exit) exitWall = w;
+    if (!opening) solidWalls.push(w);
   }
 
   // Sliding door (slides sideways into the wall)
@@ -248,6 +251,7 @@ function buildRoom(parent, room, mats) {
   const setScreen = (s) => { state = s; screen.redraw(s); };
   return {
     room,
+    solidWalls,
     setScreen,
     deny() { setScreen('denied'); deniedTimer = 1.4; },
     open() {
@@ -315,14 +319,72 @@ function buildConnector(parent, room, mats) {
   }
 }
 
-export function buildLevel(scene, rooms) {
+// ---------------------------------------------------------------------------
+// Framed pictures on the walls
+
+const PIC_MAX_W = 1.8;
+const PIC_MAX_H = 1.3;
+const PIC_Y = 1.75; // height of the picture's centre
+const textureLoader = new THREE.TextureLoader();
+
+function hangPicture(wall, { url, caption }, x, mats) {
+  const z = -WALL_T / 2; // inner face of the wall (walls face outwards along +Z)
+  const frame = box(1, 1, 0.05, mats.trim, x, PIC_Y, z - 0.025, wall);
+  const picMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
+  const pic = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), picMat);
+  pic.position.set(x, PIC_Y, z - 0.052);
+  pic.rotation.y = Math.PI;
+  wall.add(pic);
+
+  let plate = null;
+  if (caption) {
+    plate = textPlane(1.2, 0.18, drawSign);
+    plate.redraw(caption);
+    plate.mesh.rotation.y = Math.PI;
+    wall.add(plate.mesh);
+  }
+
+  textureLoader.load(url, (tex) => {
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const aspect = tex.image.width / tex.image.height;
+    let w = PIC_MAX_W, h = w / aspect;
+    if (h > PIC_MAX_H) { h = PIC_MAX_H; w = h * aspect; }
+    pic.material.map = tex; // material may have been cloned for fading, so use pic.material
+    pic.material.needsUpdate = true;
+    pic.scale.set(w, h, 1);
+    frame.scale.set(w + 0.12, h + 0.12, 1);
+    plate?.mesh.position.set(x, PIC_Y - h / 2 - 0.2, z - 0.01);
+  });
+}
+
+/**
+ * Spreads the pictures over the rooms: picture k goes to room k % rooms, so every room gets some.
+ * Within a room, the first picture on each solid wall is centred and later ones go to the sides.
+ */
+function hangPictures(handles, pictures, mats) {
+  const used = handles.map(() => 0);
+  pictures.forEach((p, k) => {
+    const r = k % handles.length;
+    const walls = handles[r].solidWalls;
+    if (!walls.length) return;
+    const slot = used[r]++;
+    const wall = walls[slot % walls.length];
+    const offsets = [0, -2.7, 2.7];
+    const round = Math.floor(slot / walls.length);
+    if (round >= offsets.length) return; // wall full
+    hangPicture(wall, p, offsets[round], mats);
+  });
+}
+
+export function buildLevel(scene, rooms, pictures = []) {
   const group = new THREE.Group();
   scene.add(group);
   const mats = makeMaterials();
 
   const ground = new THREE.Mesh(
     new THREE.PlaneGeometry(600, 600),
-    new THREE.MeshStandardMaterial({ color: 0x3a5a40, roughness: 1 }),
+    new THREE.MeshStandardMaterial({ color: 0x4a7a45, roughness: 1 }),
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = -0.201;
@@ -331,6 +393,7 @@ export function buildLevel(scene, rooms) {
 
   const handles = rooms.map((r) => buildRoom(group, r, mats));
   rooms.forEach((r) => buildConnector(group, r, mats));
+  hangPictures(handles, pictures, mats);
 
   // Walls that may block the camera's view of the student get their own
   // material so each can be faded out on its own (see fadeOccluders in main.js).

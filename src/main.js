@@ -6,6 +6,14 @@ import { initPython, runPython } from './python.js';
 import { isCorrect, hintsOf } from './answers.js';
 import { WALK_SPEED } from './config.js';
 
+// Every image in the assets/ folder is hung on a wall. The file name (without extension) is the caption,
+// so "Joe Touzin.png" gets the plate "Joe Touzin". Add, remove or rename files there to change the pictures.
+const PICTURES = Object.entries(
+  import.meta.glob('../assets/*.{png,jpg,jpeg,webp,PNG,JPG,JPEG,WEBP}', { eager: true, query: '?url', import: 'default' }),
+)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([path, url]) => ({ url, caption: path.split('/').pop().replace(/.[^.]+$/, '') }));
+
 const $ = (id) => document.getElementById(id);
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 
@@ -20,12 +28,12 @@ renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 $('app').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x1b2233);
-scene.fog = new THREE.Fog(0x1b2233, 35, 80);
+scene.background = new THREE.Color(0x03215f);
+scene.fog = new THREE.Fog(0x03215f, 35, 80);
 
 const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.1, 200);
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x445066, 1.1));
+scene.add(new THREE.HemisphereLight(0xeaf4ff, 0x3a4a6b, 1.1));
 const sun = new THREE.DirectionalLight(0xfff4e0, 1.8);
 sun.castShadow = true;
 sun.shadow.mapSize.set(2048, 2048);
@@ -154,6 +162,15 @@ function pathOutOf(i) {
 
 function startGame() {
   game.name = $('name').value.trim();
+  if (!game.name) {
+    $('name-error').classList.remove('hidden');
+    const input = $('name');
+    input.classList.remove('shake');
+    void input.offsetWidth; // restart the CSS animation
+    input.classList.add('shake');
+    input.focus();
+    return;
+  }
   $('menu').classList.add('hidden');
   $('hud').classList.remove('hidden');
   game.startTime = performance.now();
@@ -278,7 +295,7 @@ function finish() {
 
 function updateHud() {
   const r = game.rooms[game.index];
-  $('hud-room').textContent = `Room ${game.index + 1} of ${game.rooms.length} · Floor ${r.floor}`;
+  $('hud-room').textContent = `${game.name} · Room ${game.index + 1} of ${game.rooms.length} · Floor ${r.floor}`;
 }
 
 // ---------------------------------------------------------------------------
@@ -377,7 +394,7 @@ async function boot() {
   const data = await fetch(`${import.meta.env.BASE_URL}rooms.json`).then((r) => r.json());
   if (data.title) { $('game-title').textContent = data.title; document.title = data.title; }
   game.rooms = layoutRooms(data.rooms);
-  game.level = buildLevel(scene, game.rooms);
+  game.level = buildLevel(scene, game.rooms, PICTURES);
 
   // ?room=3 starts at room 3 (handy for testing new rooms)
   const start = parseInt(new URLSearchParams(location.search).get('room'), 10);
@@ -400,6 +417,8 @@ async function boot() {
     });
   });
   $('start').addEventListener('click', startGame);
+  $('name').addEventListener('input', () => $('name-error').classList.add('hidden'));
+  $('name').addEventListener('keydown', (e) => { if (e.key === 'Enter') startGame(); });
   $('submit').addEventListener('click', submit);
   $('answer').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); submit(); return; }

@@ -1,0 +1,123 @@
+Level 1
+x = 2
+print(x + 2)
+Level 2
+a = 3
+print(a * a)
+Level 3
+a = "Hello"
+b = "World"
+print(a + b)
+Level 4
+a = 12
+b = 4
+print(a / b)
+Level 5
+a = 12
+b = 4
+print(a // b)
+Level 6
+a = 12
+b = 4
+print(a % b)
+Level 7
+a = 3
+b = a ** 2
+print(a + 2 + b)
+Level 8 
+import math
+a = -10
+b = math.pow(a,2)
+print(b / a)
+Level 8 
+import math
+a = -10
+b = math.pow(a,2)
+print(b / a)
+Level 9
+import math
+a = 25
+b = math.sqrt(a)
+print(a + b)
+Level 10
+import random
+a = random.random()
+b = random.random()
+if a + b > 2:
+    print(4 ** 2)
+else:
+    print(2 ** 4)
+Level 11
+a = 10 % 3
+b = 3 % 10
+c = a + b
+if c == 4:
+    print(a)
+else:
+    print(b)
+Level 12
+a = 10 // 3
+b = 10 // 5
+c = a + b
+if c == 6:
+    print(a)
+else:
+    print(b)
+Level 13
+a = 100 / 10
+b = a * 2
+c = a + b
+if c == 6:
+    print(a)
+else:
+    print(b)
+Level 14
+a = 100 // 10 + 1
+b = a * 2 - 1
+c = b - a
+if c < a:
+    print(a)
+elif c > a:
+    print(b)
+else:
+    print(c)
+Level 15
+a = 0
+for b in range(10):
+    a += b
+print(a)
+Level 16
+a = 10
+for b in range(2,3):
+    a += b
+print(a)
+Level 17
+a = 100
+for b in range(100,90,-3):
+    a -= b
+print(a)
+Level 18
+a = 50
+for b in range(a, 10, -10):
+    a -= 10
+print(a)
+Level 19
+a = 500
+while a > 10:
+    a = a - 1
+print(a + 1)
+Level 20
+import math
+a = 22 % 5 + 1
+b = a ** 2
+c = b - a + 10
+for s in range(c):
+    print("x")
+
+
+
+
+
+
+
+

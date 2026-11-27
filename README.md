@@ -57,6 +57,12 @@ error line, e.g. `ZeroDivisionError: division by zero`, so error questions work 
 
 If two rooms on the same storey would overlap, the browser console warns you. Change an `exit` or add stairs.
 
+## Pictures on the walls
+
+Every image (`.png`, `.jpg`, `.jpeg` or `.webp`) in the `assets/` folder is hung, framed, on a wall without a door.
+The file name becomes the caption, so `Joe Touzin.png` gets the plate "Joe Touzin". The pictures are spread
+across the rooms in alphabetical order. Add, remove or rename files there, then reload the page.
+
 ## Code map
 
 - `src/config.js`: sizes (room, doors, stairs, walk speed)
