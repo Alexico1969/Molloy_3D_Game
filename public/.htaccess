@@ -1,0 +1,5 @@
+# Tell browsers every text file of the game is UTF-8 (otherwise · ✕ … can show up as Â· âœ• â€¦).
+AddDefaultCharset UTF-8
+<IfModule mod_mime.c>
+  AddCharset UTF-8 .html .js .css .json .txt
+</IfModule>
