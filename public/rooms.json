@@ -1,0 +1,47 @@
+{
+  "title": "Code Rooms",
+  "rooms": [
+    {
+      "title": "Room 1 · Warm-up",
+      "exit": "north",
+      "question": {
+        "code": "x = 1\nprint(x + 2)",
+        "answer": "3",
+        "hints": ["x starts out as 1.", "print shows the value of x + 2."]
+      }
+    },
+    {
+      "title": "Room 2 · Strings",
+      "exit": "east",
+      "question": {
+        "code": "word = \"python\"\nprint(word[0] + word[-1])",
+        "answer": "pn",
+        "hints": ["Positions start at 0, so word[0] is the first letter.", "word[-1] is the last letter."]
+      }
+    },
+    {
+      "title": "Room 3 · Loops",
+      "exit": "north",
+      "stairs": "up",
+      "question": {
+        "code": "total = 0\nfor i in range(1, 5):\n    total += i\nprint(total)",
+        "answer": "10",
+        "hints": ["range(1, 5) gives 1, 2, 3, 4 (the 5 is not included).", "Add them up: 1 + 2 + 3 + 4."]
+      }
+    },
+    {
+      "title": "Room 4 · Functions",
+      "exit": "west",
+      "question": {
+        "code": "def f(n):\n    if n % 2 == 0:\n        return n // 2\n    return n * 3\n\nprint([f(x) for x in range(5)])",
+        "answer": "[0, 3, 1, 9, 2]",
+        "ignoreSpaces": true,
+        "hints": [
+          "range(5) gives 0, 1, 2, 3, 4.",
+          "Even numbers are halved, odd numbers are tripled.",
+          "The result is a list, so include the square brackets."
+        ]
+      }
+    }
+  ]
+}

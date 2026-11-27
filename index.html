@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Code Rooms</title>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div id="hud" class="hidden">
+      <span id="hud-room"></span>
+      <span id="hud-py" class="pill">Python: loading…</span>
+    </div>
+
+    <div id="menu" class="overlay left">
+      <div class="card">
+        <h1 id="game-title">Code Rooms</h1>
+        <p>Each door is locked. Read the code on the console, work out what it prints, and type that as the password.</p>
+        <label class="field">Your name (optional)
+          <input id="name" maxlength="24" autocomplete="off" />
+        </label>
+        <div class="field">Choose your student</div>
+        <div class="choice">
+          <button class="gender selected" data-look="female">Female</button>
+          <button class="gender" data-look="male">Male</button>
+        </div>
+        <button id="start" class="primary">Start</button>
+      </div>
+    </div>
+
+    <div id="panel" class="hidden">
+      <div class="panel-head">
+        <span id="q-room"></span>
+        <span id="q-attempts"></span>
+      </div>
+      <p id="q-prompt"></p>
+      <pre id="q-code"></pre>
+      <label class="field" for="answer">Password (the output)</label>
+      <textarea id="answer" rows="2" spellcheck="false" autocomplete="off"></textarea>
+      <div class="row">
+        <button id="submit" class="primary">Unlock door</button>
+        <span id="feedback"></span>
+      </div>
+      <ul id="hints"></ul>
+      <small class="muted">Enter to submit · Shift+Enter for a new line</small>
+    </div>
+
+    <div id="finish" class="overlay hidden">
+      <div class="card">
+        <h1 id="finish-title">You escaped!</h1>
+        <p id="finish-summary"></p>
+        <table id="finish-table"></table>
+        <button id="again" class="primary">Play again</button>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>
