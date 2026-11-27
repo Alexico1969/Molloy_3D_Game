@@ -69,8 +69,9 @@ export function layoutRooms(defs) {
   for (let a = 0; a < rooms.length; a++) {
     for (let b = a + 1; b < rooms.length; b++) {
       const A = rooms[a].center, B = rooms[b].center;
-      if (Math.abs(A.y - B.y) < 0.1 && Math.abs(A.x - B.x) < ROOM_SIZE && Math.abs(A.z - B.z) < ROOM_SIZE) {
-        console.warn(`Rooms ${a + 1} and ${b + 1} overlap. Change an "exit" direction or add stairs.`);
+      // Upper storeys stand on a solid base down to the ground, so rooms may not overlap on any floor.
+      if (Math.abs(A.x - B.x) < ROOM_SIZE && Math.abs(A.z - B.z) < ROOM_SIZE) {
+        console.warn(`Rooms ${a + 1} and ${b + 1} overlap. Change an "exit" direction.`);
       }
     }
   }
@@ -162,10 +163,9 @@ function makeMaterials() {
 }
 
 /** A wall along local X, its outside facing local +Z. Optionally with a doorway. */
-function buildWall(opening, mat, mats) {
+function buildWall(opening, mat, mats, L) {
   const g = new THREE.Group();
   g.userData.occluders = true;
-  const L = ROOM_SIZE + WALL_T;
   if (!opening) {
     box(L, WALL_H, WALL_T, mat, 0, WALL_H / 2, 0, g);
     return g;
@@ -174,11 +174,13 @@ function buildWall(opening, mat, mats) {
   box(seg, WALL_H, WALL_T, mat, -(DOOR_W / 2 + seg / 2), WALL_H / 2, 0, g);
   box(seg, WALL_H, WALL_T, mat, DOOR_W / 2 + seg / 2, WALL_H / 2, 0, g);
   box(DOOR_W, WALL_H - DOOR_H, WALL_T, mat, 0, DOOR_H + (WALL_H - DOOR_H) / 2, 0, g);
-  // door frame
-  const t = WALL_T + 0.06;
-  box(0.12, DOOR_H, t, mats.trim, -DOOR_W / 2 - 0.06, DOOR_H / 2, 0, g);
-  box(0.12, DOOR_H, t, mats.trim, DOOR_W / 2 + 0.06, DOOR_H / 2, 0, g);
-  box(DOOR_W + 0.24, 0.12, t, mats.trim, 0, DOOR_H + 0.06, 0, g);
+  // Door frame. It sticks 2 cm into the opening (and below the lintel) so its faces never share a plane
+  // with the wall's or the door's faces; shared planes flicker (z-fighting).
+  const t = WALL_T + 0.06, inset = 0.02, fw = 0.12;
+  const postX = DOOR_W / 2 - inset + fw / 2;
+  box(fw, DOOR_H - inset, t, mats.trim, -postX, (DOOR_H - inset) / 2, 0, g);
+  box(fw, DOOR_H - inset, t, mats.trim, postX, (DOOR_H - inset) / 2, 0, g);
+  box(2 * postX + fw, fw, t, mats.trim, 0, DOOR_H - inset + fw / 2, 0, g);
   return g;
 }
 
@@ -203,12 +205,16 @@ function buildRoom(parent, room, mats) {
   const solidWalls = []; // walls without a doorway: where pictures go
   for (const side of SIDES) {
     const opening = side === room.exit || side === room.entrySide;
-    const w = buildWall(opening, wallMat, mats);
+    // North/south walls run the full width; east/west walls fit between them, so no two walls overlap
+    // (overlapping faces at the same height flicker, known as z-fighting).
+    const len = side === 'north' || side === 'south' ? ROOM_SIZE + WALL_T : ROOM_SIZE - WALL_T;
+    const w = buildWall(opening, wallMat, mats, len);
     const d = dirVec(side);
     w.position.copy(d).multiplyScalar(half);
     w.rotation.y = yawOf(d);
     g.add(w);
     if (side === room.exit) exitWall = w;
+    w.userData.side = side;
     if (!opening) solidWalls.push(w);
   }
 
@@ -218,7 +224,7 @@ function buildRoom(parent, room, mats) {
   exitWall.add(door);
   box(DOOR_W, DOOR_H, 0.08, mats.door, 0, DOOR_H / 2, 0, door);
   const stripeMat = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xff3b30, emissiveIntensity: 1.2 });
-  const stripe = box(DOOR_W * 0.8, 0.06, 0.1, stripeMat, 0, DOOR_H * 0.55, 0, door);
+  const stripe = box(DOOR_W * 0.8, 0.06, 0.12, stripeMat, 0, DOOR_H * 0.55, 0, door);
 
   // Status light above the door, and the room sign
   const lightMat = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0xff3b30, emissiveIntensity: 2 });
@@ -226,7 +232,7 @@ function buildRoom(parent, room, mats) {
   const title = def.title || `Room ${index + 1}`;
   const sign = textPlane(2.2, 0.5, drawSign);
   sign.redraw(room.connector.isExit ? `${title} · EXIT` : title);
-  sign.mesh.position.set(0, DOOR_H + 0.6, -WALL_T / 2 - 0.01);
+  sign.mesh.position.set(0, DOOR_H + 0.6, -WALL_T / 2 - 0.02);
   sign.mesh.rotation.y = Math.PI;
   exitWall.add(sign.mesh);
 
@@ -243,7 +249,7 @@ function buildRoom(parent, room, mats) {
   con.add(head);
   box(0.82, 0.56, 0.08, mats.console, 0, 0, 0, head);
   const screen = textPlane(0.74, 0.48, (c, w, h, state) => drawScreen(c, w, h, title, state), 600);
-  screen.mesh.position.z = 0.045;
+  screen.mesh.position.z = 0.05;
   head.add(screen.mesh);
   screen.redraw('locked');
 
@@ -276,21 +282,25 @@ function buildConnector(parent, room, mats) {
   parent.add(g);
   const W = DOOR_W + 0.6;
   const groundY = -start.y - 0.2; // local y of the ground plane
+  // Start and end at the outside face of the room walls, not inside them, so nothing overlaps.
+  const a = WALL_T / 2;
+  const b = isExit ? len : len - WALL_T / 2;
+  const L = b - a, mid = (a + b) / 2;
 
   if (type === 'corridor') {
     const h = -groundY;
-    const floor = box(W, h, len, mats.hall, 0, groundY + h / 2, len / 2, g);
+    const floor = box(W, h, L, mats.hall, 0, groundY + h / 2, mid, g);
     floor.material = [mats.base, mats.base, mats.hall, mats.base, mats.base, mats.base];
     for (const s of [-1, 1]) {
-      box(WALL_T, WALL_H, len, mats.trim, s * (W / 2 + WALL_T / 2), WALL_H / 2, len / 2, g).userData.occluder = true;
+      box(WALL_T, WALL_H, L, mats.trim, s * (W / 2 + WALL_T / 2), WALL_H / 2, mid, g).userData.occluder = true;
     }
   } else {
     const n = Math.max(6, Math.round(Math.abs(rise) / 0.3));
-    const run = len / n;
+    const run = L / n;
     for (let i = 0; i < n; i++) {
       const top = (rise * (i + 0.5)) / n;
       const h = top - groundY;
-      box(W, h, run, mats.stairs, 0, groundY + h / 2, (i + 0.5) * run, g);
+      box(W, h, run, mats.stairs, 0, groundY + h / 2, a + (i + 0.5) * run, g);
     }
     // sloped railings with posts
     const slope = Math.hypot(len, rise);
@@ -300,8 +310,8 @@ function buildConnector(parent, room, mats) {
       const rail = box(0.08, 0.08, slope, mats.rail, x, rise / 2 + 1.0, len / 2, g);
       rail.rotation.x = -angle;
       for (let k = 0; k <= 4; k++) {
-        const z = (len * k) / 4;
-        const y = (rise * k) / 4;
+        const z = a + 0.05 + ((L - 0.1) * k) / 4; // keep posts clear of the walls
+        const y = (rise * (z / len));
         box(0.06, 1.0, 0.06, mats.rail, x, y + 0.5, z, g);
       }
     }
@@ -316,8 +326,24 @@ function buildConnector(parent, room, mats) {
     g.add(sign.mesh);
     box(0.12, endY + 0.25 - rise, 0.12, mats.trim, -0.9, rise + (endY + 0.25 - rise) / 2, len, g);
     box(0.12, endY + 0.25 - rise, 0.12, mats.trim, 0.9, rise + (endY + 0.25 - rise) / 2, len, g);
+
+    // Terrace past the EXIT, where the student celebrates.
+    const T = TERRACE_SIZE, h = rise - groundY;
+    const terrace = box(T, h, T, mats.hall, 0, groundY + h / 2, len + T / 2, g);
+    terrace.material = [mats.base, mats.base, mats.hall, mats.base, mats.base, mats.base];
+    // Railing on the three open sides. Rails butt against each other so their faces never overlap.
+    const railY = rise + 1.0, r = 0.08, z0 = len, z1 = len + T, x = T / 2 - r / 2;
+    box(T, r, r, mats.rail, 0, railY, z1 - r / 2, g); // far side
+    for (const s of [-1, 1]) {
+      box(r, r, T - r, mats.rail, s * x, railY, z0 + (T - r) / 2, g); // left / right
+      for (let k = 0; k <= 4; k++) box(0.04, 1.0, 0.04, mats.rail, s * x, rise + 0.5, z0 + 0.2 + ((T - 0.4) * k) / 4, g);
+    }
+    for (let k = 1; k < 4; k++) box(0.04, 1.0, 0.04, mats.rail, -T / 2 + (T * k) / 4, rise + 0.5, z1 - r / 2, g);
   }
 }
+
+/** Size of the square terrace at the very end of the level. */
+export const TERRACE_SIZE = 7;
 
 // ---------------------------------------------------------------------------
 // Framed pictures on the walls
@@ -332,7 +358,7 @@ function hangPicture(wall, { url, caption }, x, mats) {
   const frame = box(1, 1, 0.05, mats.trim, x, PIC_Y, z - 0.025, wall);
   const picMat = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 });
   const pic = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), picMat);
-  pic.position.set(x, PIC_Y, z - 0.052);
+  pic.position.set(x, PIC_Y, z - 0.07);
   pic.rotation.y = Math.PI;
   wall.add(pic);
 
@@ -354,26 +380,49 @@ function hangPicture(wall, { url, caption }, x, mats) {
     pic.material.needsUpdate = true;
     pic.scale.set(w, h, 1);
     frame.scale.set(w + 0.12, h + 0.12, 1);
-    plate?.mesh.position.set(x, PIC_Y - h / 2 - 0.2, z - 0.01);
+    plate?.mesh.position.set(x, PIC_Y - h / 2 - 0.2, z - 0.02);
   });
+}
+
+const PIC_SPACING = 2.7;
+const PICS_PER_WALL = 3;
+
+/** Hangs up to 3 pictures side by side on one wall, in list order from left to right (seen from inside). */
+function hangRow(wall, row, mats) {
+  // Seen from inside the room, the wall's local +X is on the viewer's left.
+  row.forEach((p, i) => hangPicture(wall, p, ((row.length - 1) / 2 - i) * PIC_SPACING, mats));
 }
 
 /**
  * Spreads the pictures over the rooms: picture k goes to room k % rooms, so every room gets some.
- * Within a room, the first picture on each solid wall is centred and later ones go to the sides.
+ * A room can pick its own pictures with "pictures": ["Joe Touzin", ...] in rooms.json (file names,
+ * extension optional). Those hang only there, side by side on one side wall in the listed order;
+ * all other pictures keep their usual rooms.
  */
 function hangPictures(handles, pictures, mats) {
-  const used = handles.map(() => 0);
-  pictures.forEach((p, k) => {
-    const r = k % handles.length;
-    const walls = handles[r].solidWalls;
-    if (!walls.length) return;
-    const slot = used[r]++;
-    const wall = walls[slot % walls.length];
-    const offsets = [0, -2.7, 2.7];
-    const round = Math.floor(slot / walls.length);
-    if (round >= offsets.length) return; // wall full
-    hangPicture(wall, p, offsets[round], mats);
+  const key = (name) => String(name).toLowerCase().replace(/.[a-z0-9]+$/, '');
+  const byName = new Map(pictures.map((p) => [key(p.caption), p]));
+  const chosen = handles.map((h, r) => (h.room.def.pictures || []).map((name) => {
+    const p = byName.get(key(name));
+    if (!p) console.warn(`Room ${r + 1}: no picture called "${name}" in the assets folder.`);
+    return p;
+  }).filter(Boolean));
+  const claimed = new Set(chosen.flat());
+  const auto = handles.map(() => []);
+  pictures.forEach((p, k) => { if (!claimed.has(p)) auto[k % handles.length].push(p); });
+
+  handles.forEach((h, r) => {
+    // Side walls first; the wall facing the exit door comes last.
+    const behind = OPPOSITE[h.room.exit];
+    const walls = [...h.solidWalls].sort((a, b) => (a.userData.side === behind) - (b.userData.side === behind));
+    const rows = [];
+    for (let i = 0; i < chosen[r].length; i += PICS_PER_WALL) rows.push(chosen[r].slice(i, i + PICS_PER_WALL));
+    // Automatic pictures: one per remaining wall, centred.
+    auto[r].forEach((p) => rows.push([p]));
+    rows.forEach((row, i) => {
+      if (i < walls.length) hangRow(walls[i], row, mats);
+      else console.warn(`Room ${r + 1}: not enough free walls for picture "${row[0].caption}".`);
+    });
   });
 }
 

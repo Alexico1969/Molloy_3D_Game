@@ -11,6 +11,8 @@
     <div id="hud" class="hidden">
       <span id="hud-room"></span>
       <span id="hud-py" class="pill">Python: loading…</span>
+      <span id="hud-look" class="pill muted">Drag to look around · scroll to zoom</span>
+      <button id="hud-board" class="hud-btn">Leader board</button>
     </div>
 
     <div id="menu" class="overlay left">
@@ -45,14 +47,73 @@
       </div>
       <ul id="hints"></ul>
       <small class="muted">Enter to submit · Shift+Enter for a new line</small>
+      <div class="panel-foot">
+        <button id="give-up" class="give-up hidden">I give up</button>
+      </div>
     </div>
 
-    <div id="finish" class="overlay hidden">
+    <div id="confirm" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="confirm-title">
       <div class="card">
-        <h1 id="finish-title">You escaped!</h1>
-        <p id="finish-summary"></p>
-        <table id="finish-table"></table>
-        <button id="again" class="primary">Play again</button>
+        <h1 id="confirm-title">Are you sure?</h1>
+        <p id="confirm-text"></p>
+        <div class="confirm-actions">
+          <button id="confirm-no" class="primary">No, keep trying</button>
+          <button id="confirm-yes" class="danger">Yes, I give up</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="report" class="overlay modal hidden">
+      <div class="report-wrap">
+        <article class="report" aria-labelledby="report-title">
+          <div id="report-sticker" class="sticker hidden" aria-label="All rooms completed">COMPLETED!</div>
+          <header class="report-head">
+            <img id="report-logo" class="report-logo" alt="" />
+            <div class="report-heading">
+              <div class="report-kicker">Code Rooms · Python Challenges</div>
+              <h1 id="report-title">Official Progress Report</h1>
+              <div id="report-id" class="report-id"></div>
+            </div>
+          </header>
+          <dl class="report-fields">
+            <div><dt>Student</dt><dd id="report-student"></dd></div>
+            <div><dt>Date issued</dt><dd id="report-date"></dd></div>
+            <div><dt>Result</dt><dd id="report-result"></dd></div>
+            <div><dt>Rooms completed</dt><dd id="report-completed"></dd></div>
+            <div><dt>Time on completed rooms</dt><dd id="report-level-time"></dd></div>
+            <div><dt>Total session time</dt><dd id="report-total-time"></dd></div>
+          </dl>
+          <table class="report-table">
+            <thead><tr><th>Room</th><th>Topic</th><th>Floor</th><th>Attempts</th><th>Time</th><th>Status</th></tr></thead>
+            <tbody id="report-rows"></tbody>
+          </table>
+          <p class="report-note">Time per room is measured from the moment the student reached the room's console until the
+            door was unlocked, or until the student gave up. Times are shown as minutes:seconds.</p>
+          <footer class="report-sign">
+            <div><span></span>Student signature</div>
+            <div><span></span>Teacher signature</div>
+          </footer>
+        </article>
+        <div class="report-actions">
+          <span id="report-board-status" class="report-board-status" role="status"></span>
+          <button id="report-board">Leader board</button>
+          <button id="report-print">Print report</button>
+          <button id="report-again" class="primary">Play again</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="board" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="board-title">
+      <div class="card board-card">
+        <div class="board-head">
+          <h1 id="board-title">Leader board</h1>
+          <button id="board-close" class="board-close" aria-label="Close leader board">✕</button>
+        </div>
+        <p class="board-sub">Top 15 · most rooms completed first, then the fastest time</p>
+        <table class="board-table">
+          <thead><tr><th>#</th><th>Name</th><th class="num">Rooms</th><th class="num">Time</th></tr></thead>
+          <tbody id="board-rows"></tbody>
+        </table>
       </div>
     </div>
 

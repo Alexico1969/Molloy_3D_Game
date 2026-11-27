@@ -77,7 +77,7 @@ export class Student {
       add(new THREE.BoxGeometry(0.05, 0.12, 0.012), tie, upper, 0, 0.54, front + 0.008);
     }
     // crest on the left chest
-    const badge = add(new THREE.CircleGeometry(0.045, 16), crest, upper, 0.11, 0.46, front);
+    const badge = add(new THREE.CircleGeometry(0.045, 16), crest, upper, 0.11, 0.46, front + 0.006);
     badge.castShadow = false;
     for (const side of [1, -1]) {
       const arm = pivot(upper, 0.3 * side, 0.6);
@@ -137,6 +137,18 @@ export class Student {
         target.bob = Math.abs(Math.sin(t * 7)) * 0.18;
         target.head = -0.2;
         break;
+      case 'celebrate': {
+        // Jump for joy: big hops, legs tucked in the air, arms waving overhead.
+        const hop = Math.abs(Math.sin(t * 5.5));
+        target.bob = hop * 0.55;
+        target.legL = target.legR = -0.35 * hop;
+        target.armL = -2.8 + Math.sin(t * 11) * 0.35;
+        target.armR = -2.8 + Math.sin(t * 11 + Math.PI) * 0.35;
+        target.armLz = 0.45; target.armRz = -0.45;
+        target.head = -0.3;
+        
+        break;
+      }
       default: // idle
         target.armL = target.armR = Math.sin(t * 2) * 0.03;
         target.bob = Math.sin(t * 2) * 0.008;

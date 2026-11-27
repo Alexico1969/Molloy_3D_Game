@@ -1,0 +1,13 @@
+# Block direct downloads of the database settings. leaderboard.php stays reachable.
+<FilesMatch "^config(\.example)?\.php$">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# No folder listings.
+Options -Indexes

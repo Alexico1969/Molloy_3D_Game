@@ -1,2 +1,5 @@
 node_modules/
 dist/
+
+# Real database password: lives only on the web server
+public/api/config.php

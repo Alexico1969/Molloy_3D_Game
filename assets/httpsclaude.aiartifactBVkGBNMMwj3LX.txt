@@ -1,0 +1,24 @@
+https://claude.ai/artifact/BVkGBNMMwj3LXsn7iPguzR [Interactive HTML explainer artifact]
+https://claude.ai/artifact/HxzE45UuLmuqmAW4RqJbS4 [p5.js animated explainer]
+
+
+
+
+Explainer video about the python random module and the functions:
+.randint()
+.random()
+.choice()
+
+
+series:
+
+The night of
+John Adams
+
+games: 
+
+moon runner
+
+
+
+tritanium (most)

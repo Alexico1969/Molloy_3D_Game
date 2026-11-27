@@ -4,42 +4,249 @@
     {
       "title": "Room 1 · Warm-up",
       "exit": "north",
+      "pictures": [
+        "Alex van Winkel",
+        "Joe Touzin",
+        "Destiny Barbery"
+      ],
       "question": {
-        "code": "x = 1\nprint(x + 2)",
-        "answer": "3",
-        "hints": ["x starts out as 1.", "print shows the value of x + 2."]
+        "code": "x = 2\nprint(x + 2)",
+        "answer": "4",
+        "hints": [
+          "x starts out as 2.",
+          "print shows the value of x + 2."
+        ]
       }
     },
     {
-      "title": "Room 2 · Strings",
+      "title": "Room 2 · Multiplying",
       "exit": "east",
       "question": {
-        "code": "word = \"python\"\nprint(word[0] + word[-1])",
-        "answer": "pn",
-        "hints": ["Positions start at 0, so word[0] is the first letter.", "word[-1] is the last letter."]
+        "code": "a = 3\nprint(a * a)",
+        "answer": "9",
+        "hints": [
+          "a * a means 3 times 3."
+        ]
       }
     },
     {
-      "title": "Room 3 · Loops",
+      "title": "Room 3 · Joining strings",
+      "exit": "north",
+      "question": {
+        "code": "a = \"Hello\"\nb = \"World\"\nprint(a + b)",
+        "answer": "HelloWorld",
+        "hints": [
+          "+ joins two strings together.",
+          "No space is added between them."
+        ]
+      }
+    },
+    {
+      "title": "Room 4 · Division",
+      "exit": "east",
+      "question": {
+        "code": "a = 12\nb = 4\nprint(a / b)",
+        "answer": "3.0",
+        "hints": [
+          "/ always gives a decimal number (a float).",
+          "12 / 4 is 3, written as a float."
+        ]
+      }
+    },
+    {
+      "title": "Room 5 · Floor division",
       "exit": "north",
       "stairs": "up",
       "question": {
-        "code": "total = 0\nfor i in range(1, 5):\n    total += i\nprint(total)",
-        "answer": "10",
-        "hints": ["range(1, 5) gives 1, 2, 3, 4 (the 5 is not included).", "Add them up: 1 + 2 + 3 + 4."]
+        "code": "a = 12\nb = 4\nprint(a // b)",
+        "answer": "3",
+        "hints": [
+          "// divides and drops the decimal part.",
+          "The result is a whole number (an int)."
+        ]
       }
     },
     {
-      "title": "Room 4 · Functions",
-      "exit": "west",
+      "title": "Room 6 · Remainder",
+      "exit": "east",
       "question": {
-        "code": "def f(n):\n    if n % 2 == 0:\n        return n // 2\n    return n * 3\n\nprint([f(x) for x in range(5)])",
-        "answer": "[0, 3, 1, 9, 2]",
-        "ignoreSpaces": true,
+        "code": "a = 12\nb = 4\nprint(a % b)",
+        "answer": "0",
         "hints": [
-          "range(5) gives 0, 1, 2, 3, 4.",
-          "Even numbers are halved, odd numbers are tripled.",
-          "The result is a list, so include the square brackets."
+          "% gives the remainder after dividing.",
+          "Does 4 go into 12 exactly?"
+        ]
+      }
+    },
+    {
+      "title": "Room 7 · Powers",
+      "exit": "north",
+      "question": {
+        "code": "a = 3\nb = a ** 2\nprint(a + 2 + b)",
+        "answer": "14",
+        "hints": [
+          "** means \"to the power of\".",
+          "b = 3 ** 2 = 9. Now add a + 2 + b."
+        ]
+      }
+    },
+    {
+      "title": "Room 8 · math.pow",
+      "exit": "east",
+      "question": {
+        "code": "import math\na = -10\nb = math.pow(a,2)\nprint(b / a)",
+        "answer": "-10.0",
+        "hints": [
+          "math.pow always returns a float.",
+          "(-10) squared is 100.0. Then divide by -10."
+        ]
+      }
+    },
+    {
+      "title": "Room 9 · Square roots",
+      "exit": "north",
+      "question": {
+        "code": "import math\na = 25\nb = math.sqrt(a)\nprint(a + b)",
+        "answer": "30.0",
+        "hints": [
+          "math.sqrt(25) is 5.0, a float.",
+          "A whole number plus a float gives a float."
+        ]
+      }
+    },
+    {
+      "title": "Room 10 · Random?",
+      "exit": "east",
+      "stairs": "up",
+      "question": {
+        "code": "import random\na = random.random()\nb = random.random()\nif a + b > 2:\n    print(4 ** 2)\nelse:\n    print(2 ** 4)",
+        "answer": "16",
+        "hints": [
+          "random.random() always gives a number from 0 up to (but not including) 1.",
+          "Can a + b ever be more than 2?",
+          "So the else branch runs: what is 2 ** 4?"
+        ]
+      }
+    },
+    {
+      "title": "Room 11 · If and %",
+      "exit": "north",
+      "question": {
+        "code": "a = 10 % 3\nb = 3 % 10\nc = a + b\nif c == 4:\n    print(a)\nelse:\n    print(b)",
+        "answer": "1",
+        "hints": [
+          "10 % 3 is 1 and 3 % 10 is 3.",
+          "c is 4, so the if branch runs."
+        ]
+      }
+    },
+    {
+      "title": "Room 12 · If and //",
+      "exit": "east",
+      "question": {
+        "code": "a = 10 // 3\nb = 10 // 5\nc = a + b\nif c == 6:\n    print(a)\nelse:\n    print(b)",
+        "answer": "2",
+        "hints": [
+          "10 // 3 is 3 and 10 // 5 is 2.",
+          "c is 5, not 6, so the else branch runs."
+        ]
+      }
+    },
+    {
+      "title": "Room 13 · If with floats",
+      "exit": "north",
+      "question": {
+        "code": "a = 100 / 10\nb = a * 2\nc = a + b\nif c == 6:\n    print(a)\nelse:\n    print(b)",
+        "answer": "20.0",
+        "hints": [
+          "a = 100 / 10 is 10.0, a float.",
+          "c is 30.0, not 6, so the else branch prints b."
+        ]
+      }
+    },
+    {
+      "title": "Room 14 · elif",
+      "exit": "east",
+      "question": {
+        "code": "a = 100 // 10 + 1\nb = a * 2 - 1\nc = b - a\nif c < a:\n    print(a)\nelif c > a:\n    print(b)\nelse:\n    print(c)",
+        "answer": "11",
+        "hints": [
+          "a = 100 // 10 + 1 = 11.",
+          "b = 21 and c = 10. Compare c with a."
+        ]
+      }
+    },
+    {
+      "title": "Room 15 · for loops",
+      "exit": "north",
+      "stairs": "up",
+      "question": {
+        "code": "a = 0\nfor b in range(10):\n    a += b\nprint(a)",
+        "answer": "45",
+        "hints": [
+          "range(10) gives 0, 1, 2, ... 9.",
+          "Add them all up: 0 + 1 + ... + 9."
+        ]
+      }
+    },
+    {
+      "title": "Room 16 · Short ranges",
+      "exit": "east",
+      "question": {
+        "code": "a = 10\nfor b in range(2,3):\n    a += b\nprint(a)",
+        "answer": "12",
+        "hints": [
+          "range(2, 3) contains only one number.",
+          "The loop runs once, with b = 2."
+        ]
+      }
+    },
+    {
+      "title": "Room 17 · Counting down",
+      "exit": "north",
+      "question": {
+        "code": "a = 100\nfor b in range(100,90,-3):\n    a -= b\nprint(a)",
+        "answer": "-282",
+        "hints": [
+          "range(100, 90, -3) counts down: 100, 97, 94, 91.",
+          "Subtract each of them from a = 100."
+        ]
+      }
+    },
+    {
+      "title": "Room 18 · Loop and variable",
+      "exit": "east",
+      "question": {
+        "code": "a = 50\nfor b in range(a, 10, -10):\n    a -= 10\nprint(a)",
+        "answer": "10",
+        "hints": [
+          "The range is worked out once, when a is still 50: 50, 40, 30, 20.",
+          "The loop runs 4 times and takes 10 off a each time."
+        ]
+      }
+    },
+    {
+      "title": "Room 19 · while loops",
+      "exit": "north",
+      "question": {
+        "code": "a = 500\nwhile a > 10:\n    a = a - 1\nprint(a + 1)",
+        "answer": "11",
+        "hints": [
+          "The loop keeps going while a is greater than 10.",
+          "a ends at 10, and then a + 1 is printed."
+        ]
+      }
+    },
+    {
+      "title": "Room 20 · Printing in a loop",
+      "exit": "east",
+      "question": {
+        "code": "import math\na = 22 % 5 + 1\nb = a ** 2\nc = b - a + 10\nfor s in range(c):\n    print(\"x\", end=\"-\")",
+        "answer": "x-x-x-x-x-x-x-x-x-x-x-x-x-x-x-x-",
+        "hints": [
+          "a = 22 % 5 + 1 = 3, and b = 9.",
+          "c = 9 - 3 + 10 = 16, so the loop runs 16 times.",
+          "end=\"-\" prints a dash instead of a new line after each x, so everything stays on one line (and it ends with a dash)."
         ]
       }
     }

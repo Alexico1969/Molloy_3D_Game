@@ -112,7 +112,7 @@ a = 22 % 5 + 1
 b = a ** 2
 c = b - a + 10
 for s in range(c):
-    print("x")
+    print("x", end="-")
 
 
 

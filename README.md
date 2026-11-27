@@ -10,8 +10,9 @@ npm install
 npm run dev
 ```
 
-Open the URL Vite prints (usually http://localhost:5173). `npm run build` makes a static `dist/` folder you can
-host anywhere (GitHub Pages, a school web server…).
+Open the URL Vite prints (usually http://localhost:5173). `npm run build` makes the `dist/` folder that is
+published at https://molloycs.org/3dpythongame/ . See [PUBLISHING.md](PUBLISHING.md) for the FileZilla and
+database steps.
 
 Testing tip: `http://localhost:5173/?room=3` starts at room 3.
 
@@ -62,6 +63,32 @@ If two rooms on the same storey would overlap, the browser console warns you. Ch
 Every image (`.png`, `.jpg`, `.jpeg` or `.webp`) in the `assets/` folder is hung, framed, on a wall without a door.
 The file name becomes the caption, so `Joe Touzin.png` gets the plate "Joe Touzin". The pictures are spread
 across the rooms in alphabetical order. Add, remove or rename files there, then reload the page.
+
+To choose where a picture hangs, list it in that room in `rooms.json`, e.g. `"pictures": ["Joe Touzin"]`
+(file name, extension optional). Listed pictures hang side by side on a side wall, left to right in the
+order given (up to 3 per wall), and only in that room; all other pictures keep their usual places.
+
+## Finishing
+
+After the last room the student walks out past the EXIT onto a terrace and jumps for joy while fireworks go off
+(`src/fireworks.js`). After 7 seconds (`CELEBRATE_SECONDS` in `src/main.js`) the progress report appears, with
+the fireworks still going behind it.
+
+## Giving up and the progress report
+
+From room 2 on, the challenge panel has an **I give up** button. After the player confirms, the game ends and
+shows an official-looking progress report: student name, date, rooms completed, attempts and time per room
+(from reaching the console until the door opened), with a **Print report** button. The report uses
+`assets/logo.png` as its crest if that file exists.
+
+## Leader board
+
+The **Leader board** button (top bar, and on the report) shows the top 15 players. Scores are stored in the
+MySQL database on the Webreus hosting, through [`public/api/leaderboard.php`](public/api/leaderboard.php).
+Each name appears once with its best run, ranked by rooms completed, then by total time on those rooms.
+A run is saved when the report appears (finished or gave up), only if it started in Room 1 and at least one room
+was completed. While the board is open, the room timer is paused. The leaderboard only works on the web server
+(PHP), not in `npm run dev`. Setup and managing scores: [PUBLISHING.md](PUBLISHING.md).
 
 ## Code map
 
